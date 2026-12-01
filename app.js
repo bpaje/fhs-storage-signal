@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v,kind='number')=>v==null?'n/a':new Intl.NumberFormat('en-US',kind==='money'?{style:'currency',currency:'USD',maximumFractionDigits:2}:kind==='percent'?{style:'percent',maximumFractionDigits:1}:{maximumFractionDigits:2}).format(v);
-const state={period:'2026-08',brand:'all',facility:'all',compare:'previous',chart:'spend',coverage:'all',search:'',sort:'net',direction:-1,page:1};
+const state={period:'',brand:'all',facility:'all',compare:'previous',chart:'spend',coverage:'all',search:'',sort:'net',direction:-1,page:1};
 let report;
 const onPublicHost=publicHost.isPublicHost(location.hostname);
 if(onPublicHost)$('#sources-panel')?.remove();
@@ -58,7 +58,7 @@ function comparison(key,source){
 }
 function renderFilters(){
  const periods=typeof availablePeriods==='function'?availablePeriods():report.periods;
- if(!periods.some(p=>p.id===state.period))state.period=(periods.find(p=>p.id==='2026-08')||periods.findLast(p=>!p.partial)||periods[0]).id;
+ if(!periods.some(p=>p.id===state.period))state.period=(periods.findLast(p=>/^\d{4}-\d{2}$/.test(p.id))||periods[0]).id;
  $('#period-filter').innerHTML=periods.map(p=>`<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');$('#period-filter').value=state.period;
  const facilities=(current()||report.periods[0]).facilities;
  $('#brand-filter').innerHTML='<option value="all">All brands</option>'+[...new Set(facilities.map(f=>f.brand))].sort().map(b=>`<option>${esc(b)}</option>`).join('');$('#brand-filter').value=state.brand;
@@ -113,7 +113,7 @@ function openFacility(id){
 function bindEvents(){
  for(const[id,key]of[['period-filter','period'],['brand-filter','brand'],['facility-filter','facility'],['compare-filter','compare']])$('#'+id).onchange=e=>{state[key]=e.target.value;if(key==='brand')state.facility='all';if(key==='period'&&typeof detail!=='undefined')detail.periodNotice='';state.page=1;renderFilters();render();};
  $('#health-filter').onchange=e=>{state.coverage=e.target.value;state.page=1;renderTable();};$('#table-search').oninput=e=>{state.search=e.target.value.toLowerCase().trim();state.page=1;renderTable();};
- $('#reset-filters').onclick=()=>{Object.assign(state,{period:'2026-08',brand:'all',facility:'all',compare:'previous',coverage:'all',search:'',page:1,chart:'spend',sort:'net',direction:-1});$('#health-filter').value='all';$('#table-search').value='';$('#compare-filter').value='previous';renderFilters();render();};
+ $('#reset-filters').onclick=()=>{Object.assign(state,{period:'',brand:'all',facility:'all',compare:'previous',coverage:'all',search:'',page:1,chart:'spend',sort:'net',direction:-1});$('#health-filter').value='all';$('#table-search').value='';$('#compare-filter').value='previous';renderFilters();render();};
  $$('.chart-toggle button').forEach(b=>b.onclick=()=>{state.chart=b.dataset.chart;renderTrend();});
  $$('button[data-sort]').forEach(b=>b.onclick=()=>{state.direction=state.sort===b.dataset.sort?-state.direction:-1;state.sort=b.dataset.sort;renderTable();});
  ['definitions-button','outcome-info','help-button'].forEach(id=>$('#'+id).onclick=openDefinitions);if(!onPublicHost)$('#sources-info').onclick=openDefinitions;['drawer-close','backdrop'].forEach(id=>$('#'+id).onclick=closeOverlays);$('[data-close-modal]').onclick=closeOverlays;
