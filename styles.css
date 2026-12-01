@@ -669,3 +669,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .sources-panel .sources-total { padding-top: 0; }
 .sources-panel .sources-heading { margin: 12px 0 0; }
 .sources-panel .sources-sub { padding-left: 18px; }
+
+/* Refresh button and status in the header (private host only; refresh.js). */
+.refresh-control { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--brand-soft); }
+.refresh-control[hidden] { display: none; }
+.refresh-status { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.refresh-status::before { content: ""; width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #47a47d; }
+.refresh-control[data-tone="idle"] .refresh-status::before { background: var(--line-dark); }
+.refresh-control[data-tone="waiting"] .refresh-status::before, .refresh-control[data-tone="running"] .refresh-status::before, .refresh-control[data-tone="warn"] .refresh-status::before { background: var(--amber); }
+.refresh-control[data-tone="running"] .refresh-status::before { animation: refresh-pulse 1.2s ease-in-out infinite; }
+.refresh-control[data-tone="failed"] .refresh-status::before { background: var(--red); }
+.refresh-status strong, .refresh-status small { display: block; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.refresh-status strong { font-size: 11px; }
+.refresh-status small { margin-top: 2px; color: var(--muted); font-size: 11px; }
+.refresh-control[data-tone="failed"] .refresh-status strong { color: var(--red); }
+.refresh-button { height: 28px; padding: 0 10px; border: 1px solid var(--line-dark); border-radius: 7px; background: white; color: var(--brand-primary); cursor: pointer; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.refresh-button:hover:not(:disabled) { border-color: var(--brand-accent); }
+.refresh-button:disabled { opacity: .55; cursor: default; }
+@keyframes refresh-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .refresh-control[data-tone="running"] .refresh-status::before { animation: none; } }
+@media (max-width: 1100px) { .refresh-status small { display: none; } }
+@media (max-width: 650px) { .refresh-control { padding: 0; border: 0; background: transparent; } .refresh-status { display: none; } }
